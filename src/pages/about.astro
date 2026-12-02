@@ -32,8 +32,8 @@ const strip = await Promise.all(photos.map((p) => getImage({ src: p.src, width: 
     <section class="section">
       <div class="prose" data-reveal>
         <h2 class="h2">What I work on</h2>
-        <p>Autonomous driving is a stack of problems rather than one, and I work across it: perception, planning, navigation, multi-agent interaction, and analysing how drivers actually behave.</p>
-        <p>What ties it together is that roads are shared with people, and people are hard to model. Most of us treat traffic law the way we treat Terms and Conditions: accepted, never read. So I lean on data. To borrow from Dr. House, <em>everybody lies</em>. Trajectories don't.</p>
+        <p>Autonomous driving brings together problems in perception, planning, and navigation. I work across those areas, with a focus on how vehicles interact with people on the road.</p>
+        <p>Traffic is shared, but people don't always follow the rules—or behave consistently. I use real-world trajectories and interaction data to understand what drivers actually do, then use those insights to help autonomous systems make better decisions.</p>
         <ul class="tags" aria-label="Areas">
           {areas.map((a) => <li><span class="plate is-quiet">{a}</span></li>)}
         </ul>

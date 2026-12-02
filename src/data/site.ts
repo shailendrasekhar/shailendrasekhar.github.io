@@ -25,5 +25,4 @@ export const social = [
 
 export const nav = [
   { label: 'Research', href: '/research/' },
-  { label: 'Projects', href: '/projects/' },
   { label: 'About', href: '/about/' },];
