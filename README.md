@@ -42,7 +42,7 @@ The `/private/` route is intentionally absent from public navigation and the sit
 
 To enable it:
 
-1. Create a Supabase project and configure Email OTP. Set the email template to show the six-digit `{{ .Token }}` code.
+1. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://shailendrasekhar.github.io` and add `https://shailendrasekhar.github.io/private/` to the allowed redirect URLs. Keep the default Magic Link email template using `{{ .ConfirmationURL }}`.
 2. In Supabase Auth settings, disable new user sign-ups. Add your account from the Supabase dashboard; do not put your email in this repository.
 3. Run the migration in the Supabase SQL Editor. In the Auth users list, copy your account's user ID, then add only that ID to `public.private_access_allowlist` from the SQL Editor:
    ```sql
@@ -50,7 +50,7 @@ To enable it:
    ```
 4. Copy the project URL and public publishable key to a local `.env.local` file using `.env.example` as a template. Add the same values as GitHub Actions repository variables named `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
-The publishable key is designed for browser use and is safe to publish only with the migration's row-level security policies in place. Never use or publish a secret/service-role key. The login uses a tab-scoped session, does not create accounts, and private routes are excluded from analytics and the sitemap. A `noindex` tag is not an access control; authorization is enforced by Supabase RLS.
+The publishable key is designed for browser use and is safe to publish only with the migration's row-level security policies in place. Never use or publish a secret/service-role key. The login uses a tab-scoped session and a magic link redirected to `/private/`; it does not create accounts. Private routes are excluded from analytics and the sitemap. A `noindex` tag is not an access control; authorization is enforced by Supabase RLS.
 
 ## The home hero
 

@@ -7,8 +7,7 @@ function requiredElement<T extends HTMLElement>(selector: string): T {
 }
 
 const emailForm = requiredElement<HTMLFormElement>('[data-email-form]');
-const codeForm = requiredElement<HTMLFormElement>('[data-code-form]');
-const codeEmail = requiredElement<HTMLElement>('[data-code-email]');
+const linkPending = requiredElement<HTMLElement>('[data-link-pending]');
 const status = requiredElement<HTMLElement>('[data-private-status]');
 const workspace = requiredElement<HTMLElement>('[data-private-workspace]');
 const changeEmail = requiredElement<HTMLButtonElement>('[data-change-email]');
@@ -25,10 +24,9 @@ if (!url || !publishableKey) {
       storage: window.sessionStorage,
       persistSession: true,
       autoRefreshToken: true,
-      detectSessionInUrl: false,
+      detectSessionInUrl: true,
     },
   });
-  let requestedEmail = '';
 
   const setStatus = (message: string) => {
     status.textContent = message;
@@ -48,14 +46,14 @@ if (!url || !publishableKey) {
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) throw signOutError;
       workspace.hidden = true;
-      codeForm.hidden = true;
+      linkPending.hidden = true;
       emailForm.hidden = false;
       setStatus('This account is not authorized for the private workspace.');
       return;
     }
 
     emailForm.hidden = true;
-    codeForm.hidden = true;
+    linkPending.hidden = true;
     workspace.hidden = false;
     setStatus('Access verified.');
   }
@@ -66,61 +64,32 @@ if (!url || !publishableKey) {
     const submit = emailForm.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (!input || !submit) return;
 
-    requestedEmail = input.value.trim();
     submit.disabled = true;
-    setStatus('Requesting a one-time code…');
+    setStatus('Requesting a sign-in link…');
 
     try {
       const { error } = await supabase.auth.signInWithOtp({
-        email: requestedEmail,
-        options: { shouldCreateUser: false },
+        email: input.value.trim(),
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: new URL('/private/', window.location.origin).href,
+        },
       });
       if (error) throw error;
-      codeEmail.textContent = requestedEmail;
       emailForm.hidden = true;
-      codeForm.hidden = false;
-      setStatus('If this email has an account, a one-time code will arrive shortly.');
+      linkPending.hidden = false;
+      setStatus('If this email has an account, a sign-in link will arrive shortly.');
     } catch (error) {
-      console.error('Unable to request a Supabase email code.', error);
-      setStatus('Unable to request a code. Check the email and Supabase setup, then try again.');
-    } finally {
-      submit.disabled = false;
-    }
-  });
-
-  codeForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const input = codeForm.querySelector<HTMLInputElement>('input[name="code"]');
-    const submit = codeForm.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (!input || !submit || !requestedEmail) return;
-
-    submit.disabled = true;
-    setStatus('Verifying your code…');
-
-    try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        email: requestedEmail,
-        token: input.value.trim(),
-        type: 'email',
-      });
-      if (error) throw error;
-      if (!data.user) throw new Error('The verified response did not include a user.');
-      await showWorkspace(data.user.id);
-      codeForm.reset();
-      codeEmail.textContent = '';
-      requestedEmail = '';
-    } catch (error) {
-      console.error('Unable to verify the Supabase email code.', error);
-      setStatus('That code could not be verified. Check it and try again.');
+      console.error('Unable to request a Supabase sign-in link.', error);
+      setStatus('Unable to request a sign-in link. Check the email and Supabase setup, then try again.');
     } finally {
       submit.disabled = false;
     }
   });
 
   changeEmail.addEventListener('click', () => {
-    requestedEmail = '';
-    codeForm.reset();
-    codeForm.hidden = true;
+    emailForm.reset();
+    linkPending.hidden = true;
     emailForm.hidden = false;
     setStatus('Enter the email address for your authorized account.');
   });
@@ -131,10 +100,9 @@ if (!url || !publishableKey) {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       workspace.hidden = true;
+      linkPending.hidden = true;
       emailForm.hidden = false;
-      codeForm.reset();
-      codeEmail.textContent = '';
-      requestedEmail = '';
+      emailForm.reset();
       setStatus('You have signed out.');
     } catch (error) {
       console.error('Unable to sign out of the private workspace.', error);
