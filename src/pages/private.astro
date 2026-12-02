@@ -35,6 +35,15 @@ import Base from '../layouts/Base.astro';
           <button type="button" class="private-link" data-sign-out>Sign out</button>
         </div>
         <p>Your sign-in is verified. Private notes will be available here once you add them.</p>
+
+        <section class="private-backup" aria-labelledby="backup-title">
+          <h3 class="h3" id="backup-title">Backup</h3>
+          <p>Download everything in the private workspace as one JSON file. Supabase's free plan keeps no backups, so save one somewhere safe each month.</p>
+          <p class="private-status" data-backup-status role="status" aria-live="polite"></p>
+          <button type="button" class="cta" data-backup>Download backup</button>
+        </section>
+
+        <button type="button" class="private-link private-link--end" data-sign-out-everywhere>Sign out on every device</button>
       </section>
     </section>
   </div>
@@ -57,4 +66,6 @@ import Base from '../layouts/Base.astro';
   .private-link:hover { color: var(--ink); }
   .private-workspace { display: grid; gap: var(--space-4); }
   .private-workspace p { margin: 0; }
+  .private-backup { display: grid; justify-items: start; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .private-link--end { justify-self: start; }
 </style>

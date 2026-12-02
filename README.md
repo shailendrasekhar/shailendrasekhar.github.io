@@ -42,7 +42,7 @@ The `/private/` route is intentionally absent from public navigation and the sit
 
 To enable it:
 
-1. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://shailendrasekhar.github.io` and add `https://shailendrasekhar.github.io/private/` to the allowed redirect URLs. Keep the default Magic Link email template using `{{ .ConfirmationURL }}`.
+1. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://shailendrasekhar.github.io` and add `https://shailendrasekhar.github.io/private/` to the allowed redirect URLs. To sign in from `npm run dev`, also add `http://localhost:4321/private/`. Keep the default Magic Link email template using `{{ .ConfirmationURL }}`.
 2. In Supabase Auth settings, disable new user sign-ups. Add your account from the Supabase dashboard; do not put your email in this repository.
 3. Run the migration in the Supabase SQL Editor. In the Auth users list, copy your account's user ID, then add only that ID to `public.private_access_allowlist` from the SQL Editor:
    ```sql
@@ -50,7 +50,37 @@ To enable it:
    ```
 4. Copy the project URL and public publishable key to a local `.env.local` file using `.env.example` as a template. Add the same values as GitHub Actions repository variables named `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
-The publishable key is designed for browser use and is safe to publish only with the migration's row-level security policies in place. Never use or publish a secret/service-role key. The login uses a tab-scoped session and a magic link redirected to `/private/`; it does not create accounts. Private routes are excluded from analytics and the sitemap. A `noindex` tag is not an access control; authorization is enforced by Supabase RLS.
+The publishable key is designed for browser use and is safe to publish only with the migration's row-level security policies in place. Never use or publish a secret/service-role key. The login uses a magic link redirected to `/private/` and does not create accounts. The session is kept in the browser's local storage, so each device signs in once and stays signed in; this matters because Supabase's default email sender allows only 2 sign-in emails an hour. "Sign out" ends the session on the current device, and "Sign out on every device" revokes them all (use it if a device is lost). Private routes are excluded from analytics and the sitemap. A `noindex` tag is not an access control; authorization is enforced by Supabase RLS.
+
+### Backups
+
+Supabase's free plan takes no downloadable backups. The **Download backup** button in the private workspace saves every private table as one JSON file; the page reminds you when the last one from that browser is over 30 days old. Keep the files somewhere private (not in this repository). When you add a private table, add it to `PRIVATE_TABLES` in `src/scripts/private-backup.ts`, or backups will leave it out. Don't automate backups with GitHub Actions here: this repository is public, so its workflow logs are too.
+
+### Database changes
+
+Schema changes are migrations in `supabase/migrations/`, applied with the Supabase CLI (installed as a dev dependency, pinned). One-time setup on a new machine:
+
+```sh
+npm run db:login                              # opens the browser
+npm run db:link -- --project-ref <ref>        # <ref> is the subdomain of the project URL; asks for the database password
+npm run db:status                             # local vs. remote migrations
+```
+
+The first migration was applied by hand in the SQL Editor, so the CLI doesn't know about it. If `db:status` shows `20261202130000` locally but not remotely, record it as applied (this changes no tables):
+
+```sh
+npx supabase migration repair --status applied 20261202130000 --linked
+```
+
+Day to day:
+
+```sh
+npm run db:new -- <name>   # new empty migration file
+npm run db:push            # apply pending migrations to the live database
+npm run db:types           # regenerate src/scripts/database.types.ts from the live schema
+```
+
+`supabase/config.toml` exists for the CLI only. Auth settings for the live project are managed in the dashboard: never run `supabase config push`.
 
 ## The home hero
 
