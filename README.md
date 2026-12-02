@@ -36,6 +36,22 @@ npm run preview   # serve dist/
 
 **Turn on analytics:** create a free site at [goatcounter.com](https://www.goatcounter.com) and put its code in `goatcounter` in `src/data/site.ts`. No cookies, so no consent banner.
 
+## Private workspace
+
+The `/private/` route is intentionally absent from public navigation and the sitemap. It contains only the sign-in interface; private content must live in Supabase, never in the static site or this repository. The frontend uses Supabase's public publishable key, while row-level security in `supabase/migrations/20261202130000_private_workspace.sql` restricts private notes to a user explicitly added to `private_access_allowlist`.
+
+To enable it:
+
+1. Create a Supabase project and configure Email OTP. Set the email template to show the six-digit `{{ .Token }}` code.
+2. In Supabase Auth settings, disable new user sign-ups. Add your account from the Supabase dashboard; do not put your email in this repository.
+3. Run the migration in the Supabase SQL Editor. In the Auth users list, copy your account's user ID, then add only that ID to `public.private_access_allowlist` from the SQL Editor:
+   ```sql
+   insert into public.private_access_allowlist (user_id) values ('<your-auth-user-id>');
+   ```
+4. Copy the project URL and public publishable key to a local `.env.local` file using `.env.example` as a template. Add the same values as GitHub Actions repository variables named `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+The publishable key is designed for browser use and is safe to publish only with the migration's row-level security policies in place. Never use or publish a secret/service-role key. The login uses a tab-scoped session, does not create accounts, and private routes are excluded from analytics and the sitemap. A `noindex` tag is not an access control; authorization is enforced by Supabase RLS.
+
 ## The home hero
 
 On screens 900px and wider, a live 3D town plays behind the home hero: the autopilot drives, a slow drone camera follows it and drifts with the pointer. "Take the wheel" drives it in place: the copy steps aside, the HUD and controls come up, and Esc (or scrolling away) hands it back to the autopilot. three.js loads after the page (and the intro) is on screen, and not at all on phones or with Save-Data on; phones get the line-drawn dashcam in `src/components/HeroDashcam.astro`. The "Take the wheel" button only appears once the town is running, so Save-Data or a browser without WebGL never shows a dead button. Until someone takes the wheel the town renders at 30 fps. Under reduced motion it holds one still frame, and only moves while someone is driving. The old `/drive` page redirects to the home page.

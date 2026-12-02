@@ -63,7 +63,7 @@ const ogImage = new URL(image, site.url).href;
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
-    {site.goatcounter && (
+    {site.goatcounter && !Astro.url.pathname.startsWith('/private') && (
       <script is:inline async data-goatcounter={`https://${site.goatcounter}.goatcounter.com/count`} data-goatcounter-settings='{"no_onload": true}' src="//gc.zgo.at/count.js"></script>
     )}
 

@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Private workspace" description="Private workspace sign-in.">
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+  </Fragment>
+  <div class="wrap private-page">
+    <header class="page-head">
+      <p class="label">Private workspace</p>
+      <h1 class="h1">Just for you.</h1>
+      <p class="lead">Sign in with an email code to access your private workspace.</p>
+    </header>
+
+    <section class="section private-panel" aria-labelledby="private-signin">
+      <h2 class="h2" id="private-signin">Email sign-in</h2>
+      <p class="private-status" data-private-status role="status" aria-live="polite">Preparing secure sign-in…</p>
+
+      <form class="private-form" data-email-form hidden>
+        <label class="field">
+          <span class="label">Your email</span>
+          <input type="email" name="email" autocomplete="email" maxlength="200" required />
+        </label>
+        <button type="submit" class="cta">Send a code</button>
+      </form>
+
+      <form class="private-form" data-code-form hidden>
+        <p class="meta">Enter the one-time code sent to <strong data-code-email></strong>.</p>
+        <label class="field">
+          <span class="label">Email code</span>
+          <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required />
+        </label>
+        <div class="private-actions">
+          <button type="submit" class="cta">Verify code</button>
+          <button type="button" class="private-link" data-change-email>Use a different email</button>
+        </div>
+      </form>
+
+      <section class="private-workspace" data-private-workspace aria-labelledby="workspace-title" hidden>
+        <div class="section-head">
+          <h2 class="h2" id="workspace-title">Private area</h2>
+          <button type="button" class="private-link" data-sign-out>Sign out</button>
+        </div>
+        <p>Your sign-in is verified. Private notes will be available here once you add them.</p>
+      </section>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/private';
+</script>
+
+<style>
+  .private-page { display: flex; flex-direction: column; gap: var(--space-12); min-height: 55vh; }
+  .private-panel { max-width: 42rem; padding: var(--space-6); border: 1px solid var(--line); background: var(--paper-raised); }
+  .private-status { min-height: 1.65em; margin: 0; color: var(--ink-muted); }
+  .private-form { display: grid; gap: var(--space-4); max-width: 32rem; }
+  .private-form input { width: 100%; font-family: var(--font-display); font-size: var(--fs-small); line-height: 1.5; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-3); }
+  .private-form input:focus-visible { outline: 2px solid var(--lane-ink); outline-offset: 0; border-color: transparent; }
+  .private-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .private-link { padding: var(--space-2) 0; border: 0; color: var(--ink-muted); background: transparent; font-family: var(--font-mono); font-size: var(--fs-sm); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .private-link:hover { color: var(--ink); }
+  .private-workspace { display: grid; gap: var(--space-4); }
+  .private-workspace p { margin: 0; }
+</style>

@@ -278,6 +278,7 @@ function setupLiteYouTube() {
 }
 
 function countView() {
+  if (location.pathname.startsWith('/private')) return;
   const gc = (window as unknown as { goatcounter?: { count?: (o: object) => void } }).goatcounter;
   if (gc?.count) gc.count({ path: location.pathname });
   else if (document.querySelector('script[data-goatcounter]')) addEventListener('load', () => countView(), { once: true });
