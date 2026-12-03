@@ -1,27 +1,36 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * Every table that holds private data, with a unique column to page through it in a stable order.
+ * Every table that holds private data, with the columns that order its rows uniquely, so paging is stable.
  * Add each new private table here, or backups will silently leave it out.
  */
-const PRIVATE_TABLES = [
-  { table: 'private_notes', orderBy: 'id' },
-] as const;
+const PRIVATE_TABLES: readonly { table: string; orderBy: readonly string[] }[] = [
+  { table: 'private_notes', orderBy: ['id'] },
+  { table: 'life_seasons', orderBy: ['id'] },
+  { table: 'life_targets', orderBy: ['id'] },
+  { table: 'life_week_goals', orderBy: ['target_id', 'week_start'] },
+  { table: 'life_week_reviews', orderBy: ['week_start'] },
+  { table: 'life_days_off', orderBy: ['day'] },
+  { table: 'daily_checkins', orderBy: ['day'] },
+  { table: 'deep_work_sessions', orderBy: ['id'] },
+  { table: 'game_free_logs', orderBy: ['id'] },
+  { table: 'life_notes', orderBy: ['id'] },
+  { table: 'money_accounts', orderBy: ['id'] },
+  { table: 'money_transactions', orderBy: ['id'] },
+];
 
 const PAGE_SIZE = 1000;
 const LAST_BACKUP_KEY = 'private-workspace:last-backup';
 const REMIND_AFTER_DAYS = 30;
 const DAY_MS = 86_400_000;
 
-async function fetchAllRows(supabase: SupabaseClient, table: string, orderBy: string): Promise<unknown[]> {
+async function fetchAllRows(supabase: SupabaseClient, table: string, orderBy: readonly string[]): Promise<unknown[]> {
   const rows: unknown[] = [];
   // Page until a page comes back empty: the API may cap rows per request below PAGE_SIZE.
   for (;;) {
-    const { data, error } = await supabase
-      .from(table)
-      .select('*')
-      .order(orderBy)
-      .range(rows.length, rows.length + PAGE_SIZE - 1);
+    let query = supabase.from(table).select('*');
+    for (const column of orderBy) query = query.order(column);
+    const { data, error } = await query.range(rows.length, rows.length + PAGE_SIZE - 1);
     if (error) throw new Error(`Could not read ${table}: ${error.message}`);
     if (!data.length) return rows;
     rows.push(...data);

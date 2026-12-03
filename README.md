@@ -72,15 +72,30 @@ The first migration was applied by hand in the SQL Editor, so the CLI doesn't kn
 npx supabase migration repair --status applied 20261202130000 --linked
 ```
 
+### Local development
+
+`npm run dev` talks to a local Supabase stack, not the live project, so test data never mixes with real data. The stack runs in Docker Desktop (with WSL 2 on Windows), which must be running first.
+
+```sh
+npm run db:start    # start the local stack; the first run downloads the images and applies migrations + supabase/seed.sql
+npm run dev         # http://localhost:4321/private/
+npm run db:stop     # stop it when you're done (your local data is kept)
+```
+
+Sign in as `dev@example.com`; the magic link arrives in the local inbox at http://127.0.0.1:54324, with no hourly limit. The local dashboard is at http://127.0.0.1:54323. `.env.development.local` (gitignored) points `npm run dev` at the local stack; `.env.local` keeps the live values, which `npm run build` uses. If `.env.development.local` is missing, recreate it from the API URL and publishable key that `npx supabase status` prints.
+
 Day to day:
 
 ```sh
-npm run db:new -- <name>   # new empty migration file
-npm run db:push            # apply pending migrations to the live database
-npm run db:types           # regenerate src/scripts/database.types.ts from the live schema
+npm run db:new -- <name>   # new empty migration file in supabase/migrations/
+npm run db:reset           # rebuild the local database from all migrations + seed (wipes local data)
+npm run db:types           # regenerate src/scripts/database.types.ts from the local schema
+npm run db:push            # when it's ready: apply pending migrations to the live database
 ```
 
-`supabase/config.toml` exists for the CLI only. Auth settings for the live project are managed in the dashboard: never run `supabase config push`.
+Linking the project (`db:link`) saves the live project's service versions in `supabase/.temp/`, and `db:start` then uses them. The live PostgREST version isn't published as an image, so if `db:start` fails with `postgrest:<version>: not found`, delete `supabase/.temp/rest-version` and start again.
+
+`db:push` needs a network that allows Postgres ports 5432/6543 (some campus networks block them; a phone hotspot works). `supabase/config.toml` configures the local stack only. Auth settings for the live project are managed in the dashboard: never run `supabase config push`.
 
 ## The home hero
 
