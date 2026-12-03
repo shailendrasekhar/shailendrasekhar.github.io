@@ -4,15 +4,17 @@ import Base from '../layouts/Base.astro';
 <Base title="Private workspace" description="Private workspace sign-in.">
   <Fragment slot="head">
     <meta name="robots" content="noindex, nofollow" />
+    <!-- The life game's HUD type: Barlow Condensed for display, Barlow for text. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" />
   </Fragment>
   <div class="wrap private-page">
-    <header class="page-head">
+    <header class="page-head" data-signin-head>
       <p class="label">Private workspace</p>
       <h1 class="h1">Just for you.</h1>
       <p class="lead">Sign in with a one-time email link to access your private workspace.</p>
     </header>
 
-    <section class="section private-panel" aria-labelledby="private-signin">
+    <section class="section private-panel" data-signin-panel aria-labelledby="private-signin">
       <h2 class="h2" id="private-signin">Email sign-in</h2>
       <p class="private-status" data-private-status role="status" aria-live="polite">Preparing secure sign-in…</p>
 
@@ -28,23 +30,26 @@ import Base from '../layouts/Base.astro';
         <p>Check your inbox and open the sign-in link to finish logging in.</p>
         <button type="button" class="private-link" data-change-email>Use a different email</button>
       </div>
+    </section>
 
-      <section class="private-workspace" data-private-workspace aria-labelledby="workspace-title" hidden>
-        <div class="section-head">
-          <h2 class="h2" id="workspace-title">Private area</h2>
-          <button type="button" class="private-link" data-sign-out>Sign out</button>
-        </div>
-        <p>Your sign-in is verified. Private notes will be available here once you add them.</p>
+    <!-- The life game renders here after sign-in; its code loads only then. -->
+    <div class="private-app" data-life-app hidden></div>
 
-        <section class="private-backup" aria-labelledby="backup-title">
-          <h3 class="h3" id="backup-title">Backup</h3>
-          <p>Download everything in the private workspace as one JSON file. Supabase's free plan keeps no backups, so save one somewhere safe each month.</p>
-          <p class="private-status" data-backup-status role="status" aria-live="polite"></p>
-          <button type="button" class="cta" data-backup>Download backup</button>
-        </section>
+    <section class="private-account" data-private-workspace aria-labelledby="account-title" hidden>
+      <div class="section-head">
+        <h2 class="h3" id="account-title">Account and backup</h2>
+        <button type="button" class="private-link" data-sign-out>Sign out</button>
+      </div>
+      <p class="private-status" data-account-status role="status" aria-live="polite"></p>
 
-        <button type="button" class="private-link private-link--end" data-sign-out-everywhere>Sign out on every device</button>
+      <section class="private-backup" aria-labelledby="backup-title">
+        <h3 class="label" id="backup-title">Backup</h3>
+        <p>Download everything in the private workspace as one JSON file. Supabase's free plan keeps no backups, so save one somewhere safe each week.</p>
+        <p class="private-status" data-backup-status role="status" aria-live="polite"></p>
+        <button type="button" class="cta" data-backup>Download backup</button>
       </section>
+
+      <button type="button" class="private-link private-link--end" data-sign-out-everywhere>Sign out on every device</button>
     </section>
   </div>
 </Base>
@@ -64,8 +69,10 @@ import Base from '../layouts/Base.astro';
   .private-pending p { margin: 0; }
   .private-link { padding: var(--space-2) 0; border: 0; color: var(--ink-muted); background: transparent; font-family: var(--font-mono); font-size: var(--fs-sm); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   .private-link:hover { color: var(--ink); }
-  .private-workspace { display: grid; gap: var(--space-4); }
-  .private-workspace p { margin: 0; }
-  .private-backup { display: grid; justify-items: start; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .private-page:has(.private-app:not([hidden])) { padding-top: var(--space-8); gap: var(--space-8); }
+  .private-account { display: grid; gap: var(--space-4); max-width: 42rem; padding-top: var(--space-6); border-top: 1px solid var(--line); }
+  .private-account p { margin: 0; }
+  .private-account .private-status:empty { display: none; }
+  .private-backup { display: grid; justify-items: start; gap: var(--space-3); }
   .private-link--end { justify-self: start; }
 </style>

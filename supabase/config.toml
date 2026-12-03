@@ -1,10 +1,10 @@
 # For detailed configuration reference documentation, visit:
 # https://supabase.com/docs/guides/local-development/cli/config
 #
-# This repo uses the CLI for migrations (`npm run db:push`) and type generation only.
-# The live project's Auth settings are managed in the Supabase dashboard: never run
-# `supabase config push`, which would overwrite them with this file. The [auth] values below
-# mirror production so that a stray push cannot reopen sign-ups or break the magic link.
+# This file configures the LOCAL development stack (`npm run db:start`), which `npm run dev` uses.
+# The live project's settings are managed in the Supabase dashboard: never run
+# `supabase config push`, which would overwrite them with this file (including the localhost URLs).
+# Sign-ups stay off here as in production; supabase/seed.sql creates the local test user.
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
 # working directory name when running `supabase init`.
 project_id = "shailendrasekhar.github.io"
@@ -162,11 +162,11 @@ max_indexes = 5
 enabled = true
 # The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
 # in emails.
-site_url = "https://shailendrasekhar.github.io"
+site_url = "http://localhost:4321"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["https://shailendrasekhar.github.io/private/", "http://localhost:4321/private/"]
+additional_redirect_urls = ["http://localhost:4321/private/", "http://127.0.0.1:4321/private/"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -223,8 +223,10 @@ web3 = 30
 # secret = ""
 
 [auth.email]
-# Allow/disallow new user signups via email to your project.
-enable_signup = false
+# Despite the comment Supabase ships with it, this switches the whole email provider on or off
+# (false = "Email logins are disabled", so magic links stop working). Keep it true; new accounts
+# are already blocked by `enable_signup = false` under [auth].
+enable_signup = true
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true

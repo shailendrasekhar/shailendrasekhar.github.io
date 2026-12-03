@@ -8,17 +8,22 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset --local",
+    "db:types": "supabase gen types --lang typescript --local --schema public > src/scripts/database.types.ts",
+    "db:new": "supabase migration new",
     "db:login": "supabase login",
     "db:link": "supabase link",
     "db:status": "supabase migration list --linked",
-    "db:new": "supabase migration new",
-    "db:push": "supabase db push --linked",
-    "db:types": "supabase gen types --lang typescript --linked --schema public > src/scripts/database.types.ts"
+    "db:push": "supabase db push --linked"
   },
   "dependencies": {
+    "@astrojs/preact": "^6.1.6",
     "@astrojs/sitemap": "^3.7.4",
     "@supabase/supabase-js": "^2.120.0",
     "astro": "^7.3.5",
+    "preact": "^10.29.8",
     "three": "^0.186.1"
   },
   "devDependencies": {
